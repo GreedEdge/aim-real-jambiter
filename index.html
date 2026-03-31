@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aim Jambiter</title>
+
+<style>
+body{
+  font-family:Arial;
+  margin:0;
+  background:#f4f6f8;
+}
+
+header{
+  background:#0b63f6;
+  color:white;
+  padding:20px;
+  text-align:center;
+}
+
+.container{padding:20px}
+
+.card{
+  background:white;
+  padding:15px;
+  border-radius:10px;
+  margin-top:10px;
+  box-shadow:0 3px 10px rgba(0,0,0,0.1);
+}
+
+input{
+  width:90%;
+  padding:10px;
+  margin:10px 0;
+}
+
+button{
+  padding:10px 15px;
+  background:#0b63f6;
+  color:white;
+  border:none;
+  border-radius:20px;
+  cursor:pointer;
+}
+
+.hidden{display:none}
+
+.subjects{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(120px,1fr));
+  gap:10px;
+}
+
+.subject{
+  background:white;
+  padding:15px;
+  border-radius:10px;
+  cursor:pointer;
+  box-shadow:0 3px 8px rgba(0,0,0,0.1);
+}
+
+.option{
+  display:block;
+  margin:8px 0;
+  padding:10px;
+  background:#eef4ff;
+  border-radius:8px;
+  cursor:pointer;
+}
+
+#timer{color:red;font-weight:bold}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>🎯 Aim Jambiter</h1>
+<p>Study Smart. Pass JAMB.</p>
+</header>
+
+<div class="container">
+
+<!-- LOGIN -->
+<div class="card" id="loginBox">
+<h2>Login / Register</h2>
+<input id="username" placeholder="Username">
+<input id="password" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+</div>
+
+<!-- DASHBOARD -->
+<div class="card hidden" id="dashboard">
+<h2>Welcome, <span id="user"></span></h2>
+<p>Select Subject</p>
+
+<div class="subjects">
+<div class="subject" onclick="startQuiz('math')">Math</div>
+<div class="subject" onclick="startQuiz('bio')">Bio</div>
+<div class="subject" onclick="startQuiz('chem')">Chem</div>
+<div class="subject" onclick="startQuiz('phy')">Phy</div>
+<div class="subject" onclick="startQuiz('eng')">Eng</div>
+</div>
+
+<hr>
+
+<h3>💰 Premium Access</h3>
+<p>Unlock full questions (Demo)</p>
+<button onclick="alert('Connect Paystack here for real payments')">Buy Premium</button>
+</div>
+
+<!-- QUIZ -->
+<div class="card hidden" id="quizBox">
+
+<h2 id="question"></h2>
+<div id="options"></div>
+
+<p id="timer">Time: 30</p>
+
+<button onclick="nextQ()">Next</button>
+
+<p id="score"></p>
+
+</div>
+
+</div>
+
+<script>
+
+let user="";
+let subject="";
+let index=0;
+let score=0;
+let selected="";
+let time=30;
+let timer;
+
+// SAMPLE QUESTIONS (expand later to 200+)
+const data={
+math:[
+{q:"2x+3=11, x=?",opt:["2","3","4","5"],ans:"4"},
+{q:"5×5=?",opt:["10","20","25","30"],ans:"25"}
+],
+bio:[
+{q:"Basic unit of life?",opt:["Cell","Tissue","Organ","Atom"],ans:"Cell"}
+],
+chem:[
+{q:"Water formula?",opt:["H2O","CO2","NaCl","O2"],ans:"H2O"}
+],
+phy:[
+{q:"Unit of force?",opt:["Newton","Joule","Watt","Pascal"],ans:"Newton"}
+],
+eng:[
+{q:"Correct spelling?",opt:["Receive","Recieve","Receeve","Receiv"],ans:"Receive"}
+]
+};
+
+function login(){
+let u=document.getElementById("username").value;
+
+if(u===""){
+alert("Enter username");
+return;
+}
+
+user=u;
+
+document.getElementById("loginBox").classList.add("hidden");
+document.getElementById("dashboard").classList.remove("hidden");
+
+document.getElementById("user").innerText=user;
+}
+
+function startQuiz(sub){
+subject=sub;
+index=0;
+score=0;
+
+document.getElementById("dashboard").classList.add("hidden");
+document.getElementById("quizBox").classList.remove("hidden");
+
+loadQ();
+startTimer();
+}
+
+function loadQ(){
+let q=data[subject][index];
+
+document.getElementById("question").innerText=q.q;
+
+let box=document.getElementById("options");
+box.innerHTML="";
+
+q.opt.forEach(o=>{
+let d=document.createElement("div");
+d.className="option";
+d.innerText=o;
+d.onclick=()=>selected=o;
+box.appendChild(d);
+});
+}
+
+function nextQ(){
+if(selected===data[subject][index].ans){
+score++;
+}
+
+index++;
+selected="";
+
+if(index<data[subject].length){
+loadQ();
+time=30;
+}else{
+finish();
+}
+}
+
+function startTimer(){
+clearInterval(timer);
+time=30;
+
+timer=setInterval(()=>{
+time--;
+document.getElementById("timer").innerText="Time: "+time;
+
+if(time<=0){
+nextQ();
+time=30;
+}
+},1000);
+}
+
+function finish(){
+clearInterval(timer);
+
+document.getElementById("question").innerText="Exam Finished 🎉";
+document.getElementById("options").innerHTML="";
+document.getElementById("timer").innerText="";
+document.getElementById("score").innerText="Final Score: "+score;
+}
+
+</script>
+
+</body>
+</html>
